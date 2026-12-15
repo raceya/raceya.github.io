@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Race Ya! Live</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --page: #f4f5f8; --card: #ffffff; --ink: #14161b; --edge: #dfe2e8;
+    --live: #dc2626; --done: #15803d; --line: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0b1220; --card: #141b2b; --ink: #f2f4f8; --edge: #26304a; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { padding: 14px 16px 10px; padding-top: max(14px, env(safe-area-inset-top)); }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .brand { font-weight: 900; font-size: 15px; letter-spacing: .3px; }
+  .chip { margin-left: auto; font-size: 12px; font-weight: 800; letter-spacing: 1.2px;
+    padding: 5px 10px; border-radius: 999px; color: #fff; background: #6b7280; }
+  .chip.live { background: var(--live); }
+  .chip.done { background: var(--done); }
+  .chip .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: #fff; margin-right: 6px; vertical-align: 1px; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  h1 { margin: 10px 0 2px; font-size: 22px; font-weight: 900; line-height: 1.2; }
+  .when { font-size: 13px; font-weight: 600; }
+  .stats { display: flex; gap: 8px; margin-top: 12px; }
+  .stat { flex: 1; background: var(--card); border: 1px solid var(--edge); border-radius: 14px;
+    padding: 10px 8px; text-align: center; }
+  .stat b { display: block; font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11px; font-weight: 800; letter-spacing: 1.1px; }
+  .units { margin-top: 8px; font-size: 12px; font-weight: 700; }
+  .units button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--edge);
+    border-radius: 8px; padding: 3px 9px; cursor: pointer; }
+  .units button.on { background: var(--ink); color: var(--page); }
+  #map { flex: 1; min-height: 300px; border-top: 1px solid var(--edge); }
+  .note { padding: 40px 24px; text-align: center; font-size: 16px; font-weight: 600; line-height: 1.45; }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: var(--line);
+    border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(37, 99, 235, .25); }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><span class="brand">Race Ya!</span><span id="chip" class="chip">LOADING</span></div>
+  <h1 id="title">Live tracking</h1>
+  <div id="when" class="when"></div>
+  <div class="stats" id="stats" hidden>
+    <div class="stat"><b id="dist">-</b><span id="distLabel">DISTANCE</span></div>
+    <div class="stat"><b id="time">-</b><span>TIME</span></div>
+    <div class="stat"><b id="pace">-</b><span id="paceLabel">PACE</span></div>
+  </div>
+  <div class="units" id="units" hidden>
+    <button id="mi" type="button">mi</button> <button id="km" type="button">km</button>
+  </div>
+</header>
+<div id="map"></div>
+<div id="note" class="note" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL_BASE = "https://brcfiptelpusvvltmkbg.supabase.co";
+  var KEY = "sb_publishable_5MAq88RghcUojYO1Ay21nQ_XYF2ZENd";
+  var EVERY = 15000;
+  var token = (location.hash || "").replace(/^#/, "").trim();
+  var us = /^(en-US|en-LR|my)/i.test(navigator.language || "");
+  var imperial = us;
+  try { var saved = localStorage.getItem("raceya_live_units"); if (saved) imperial = saved === "mi"; } catch (e) {}
+
+  var map = null, line = null, me = null, fitted = false, followed = true, last = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function note(text) {
+    $("map").hidden = true; $("stats").hidden = true; $("units").hidden = true;
+    $("note").hidden = false; $("note").textContent = text;
+    $("chip").textContent = "ENDED"; $("chip").className = "chip";
+  }
+
+  function noun(type) {
+    return type === "cycle" ? "ride" : type === "walk" ? "walk" : type === "track" ? "track session" : "run";
+  }
+
+  function clock(s) {
+    s = Math.max(0, Math.round(s));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    var mm = h > 0 ? String(m).padStart(2, "0") : String(m);
+    return (h > 0 ? h + ":" : "") + mm + ":" + String(x).padStart(2, "0");
+  }
+
+  function ago(iso) {
+    var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 60) return Math.round(s) + " s ago";
+    if (s < 3600) return Math.round(s / 60) + " min ago";
+    return Math.round(s / 3600) + " h ago";
+  }
+
+  function show(r) {
+    var unit = imperial ? 1609.344 : 1000;
+    var name = (r.display_name || "A friend").trim();
+    $("title").textContent = name + (name.endsWith("s") ? "' " : "'s ") + noun(r.activity_type);
+    var live = !r.ended_at;
+    var stale = live && (Date.now() - new Date(r.updated_at).getTime()) > 10 * 60 * 1000;
+    $("chip").className = "chip " + (live && !stale ? "live" : "done");
+    $("chip").innerHTML = live && !stale ? '<span class="dot"></span>LIVE' : (live ? "NO SIGNAL" : "FINISHED");
+    $("when").textContent = live
+      ? "Updated " + ago(r.updated_at) + (stale ? ". The phone has not sent anything for a while." : "")
+      : "Finished " + ago(r.ended_at);
+    $("stats").hidden = false; $("units").hidden = false;
+    var d = (r.distance_m || 0) / unit;
+    $("dist").textContent = d.toFixed(d < 10 ? 2 : 1) + (imperial ? " mi" : " km");
+    $("time").textContent = clock(r.elapsed_s || 0);
+    if (r.activity_type === "cycle") {
+      $("paceLabel").textContent = "SPEED";
+      var h = (r.elapsed_s || 0) / 3600;
+      $("pace").textContent = h > 0 ? (d / h).toFixed(1) + (imperial ? " mph" : " km/h") : "-";
+    } else {
+      $("paceLabel").textContent = imperial ? "PACE /MI" : "PACE /KM";
+      $("pace").textContent = d > 0.05 ? clock((r.elapsed_s || 0) / d) : "-";
+    }
+    $("mi").className = imperial ? "on" : ""; $("km").className = imperial ? "" : "on";
+
+    var pts = Array.isArray(r.path) ? r.path.filter(function (p) {
+      return Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]);
+    }) : [];
+    if (r.lat != null && r.lng != null) pts.push([r.lat, r.lng]);
+    if (!map) {
+      map = L.map("map", { zoomControl: true, attributionControl: true });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+      map.on("dragstart", function () { followed = false; });
+    }
+    if (line) line.remove();
+    if (pts.length > 1) line = L.polyline(pts, { color: "#2563eb", weight: 5, opacity: .9 }).addTo(map);
+    if (r.lat != null && r.lng != null) {
+      var here = [r.lat, r.lng];
+      if (!me) me = L.marker(here, { icon: L.divIcon({ className: "", html: '<div class="me"></div>', iconSize: [18, 18] }) }).addTo(map);
+      else me.setLatLng(here);
+      if (!fitted) {
+        if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 16 });
+        else map.setView(here, 16);
+        fitted = true;
+      } else if (followed && live) {
+        map.panTo(here);
+      }
+    } else if (!fitted) {
+      map.setView([20, 0], 2);
+    }
+  }
+
+  function load() {
+    fetch(URL_BASE + "/rest/v1/rpc/live_session", {
+      method: "POST",
+      headers: { "apikey": KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_token: token })
+    }).then(function (res) {
+      if (!res.ok) throw new Error("status " + res.status);
+      return res.json();
+    }).then(function (rows) {
+      var r = Array.isArray(rows) ? rows[0] : null;
+      if (!r) { note("This live link has ended, or it is not complete. Ask for a new one."); return; }
+      last = r;
+      show(r);
+      if (!r.ended_at) setTimeout(load, EVERY);
+    }).catch(function () {
+      $("when").textContent = "Could not reach Race Ya. Trying again.";
+      setTimeout(load, EVERY);
+    });
+  }
+
+  $("mi").onclick = function () { imperial = true; try { localStorage.setItem("raceya_live_units", "mi"); } catch (e) {} if (last) show(last); };
+  $("km").onclick = function () { imperial = false; try { localStorage.setItem("raceya_live_units", "km"); } catch (e) {} if (last) show(last); };
+
+  if (token.length < 20) note("This link is missing part of its address. Ask for the link again.");
+  else load();
+})();
+</script>
+</body>
+</html>
