@@ -14,7 +14,7 @@
      and the three figures in a row. Plain on a light screen, dark only
      on a dark one. */
   :root {
-    --page: #ebedf2; --panel: #ffffff; --ink: #16171b; --edge: #dfe2e8;
+    --page: #e8e4dc; --panel: #ffffff; --ink: #16171b; --edge: #dfe2e8;
     --live: #dc2626; --quiet: #b45309; --done: #2b2d33; --line: #2563eb;
     --tone: #3b82f6; --strap: #1d4ed8;
   }
@@ -115,7 +115,7 @@
   "use strict";
   var URL_BASE = "https://brcfiptelpusvvltmkbg.supabase.co";
   var KEY = "sb_publishable_5MAq88RghcUojYO1Ay21nQ_XYF2ZENd";
-  var EVERY = 10000;
+  var EVERY = 15000;
   var token = (location.hash || "").replace(/^#/, "").trim();
   var us = /^(en-US|en-LR|my)/i.test(navigator.language || "");
   var imperial = us;
@@ -124,120 +124,8 @@
   var map = null, line = null, me = null, fitted = false, followed = true, last = null, face = null;
   var $ = function (id) { return document.getElementById(id); };
 
-  // The route as the puck travels it, and the glide along it (Dec 15 2026,
-  // Bucci: "in sharing live cant we make it more realistic instead of the
-  // jump jump situation"). Each look adds the points the phone kept since
-  // the last one and where it was when it sent; the puck then glides along
-  // them at the sharer's pace, over the time they took, one send behind the
-  // phone, and the figures count up with it. As the app's live screen does.
-  var trail = [], along = [], seen = 0, raf = 0;
-  var g = { s0: 0, s1: 0, d0: 0, d1: 0, e0: 0, e1: 0, t0: 0, ms: 0 };
-  var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-  function metres(a, b) {
-    var r = 6371000, rad = Math.PI / 180;
-    var dLat = (b[0] - a[0]) * rad, dLng = (b[1] - a[1]) * rad;
-    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    return r * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-  }
-
-  function add(p) {
-    if (!trail.length) { trail.push(p); along.push(0); return; }
-    var m = metres(trail[trail.length - 1], p);
-    if (m < 0.5) return;
-    trail.push(p);
-    along.push(along[along.length - 1] + m);
-  }
-
-  function mix(a, b, t) { return a + (b - a) * t; }
-
-  // How far through the glide the puck is, 0 to 1.
-  function progress() {
-    return g.ms > 0 ? Math.min(1, Math.max(0, (performance.now() - g.t0) / g.ms)) : 1;
-  }
-
-  // Where the puck is t of the way through the glide, and how many points
-  // of the route it has passed.
-  function at(t) {
-    var n = trail.length;
-    if (!n) return null;
-    var s = mix(g.s0, g.s1, t);
-    if (s <= 0 || n === 1) return { p: trail[0], passed: 1 };
-    if (s >= along[n - 1]) return { p: trail[n - 1], passed: n };
-    var lo = 0, hi = n - 1;
-    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (along[mid] <= s) lo = mid; else hi = mid; }
-    var seg = along[hi] - along[lo], f = seg > 0 ? (s - along[lo]) / seg : 0;
-    return { p: [mix(trail[lo][0], trail[hi][0], f), mix(trail[lo][1], trail[hi][1], f)], passed: lo + 1 };
-  }
-
-  // A look: the route grows, and the puck sets off from where it is for
-  // its end. Nothing new, and the glide under way goes on as it was.
-  function take(r, pts, pos) {
-    var t = progress(), s = mix(g.s0, g.s1, t), d = mix(g.d0, g.d1, t), e = mix(g.e0, g.e1, t);
-    var first = !trail.length;
-    if (pts.length < seen) { trail = []; along = []; seen = 0; first = true; }
-    var had = trail.length;
-    for (var i = seen; i < pts.length; i++) add(pts[i]);
-    seen = pts.length;
-    if (pos) add(pos);
-    var d1 = r.distance_m || 0, e1 = r.elapsed_s || 0;
-    if (!first && trail.length === had && d1 === g.d1 && e1 === g.e1) return;
-    var end = trail.length ? along[along.length - 1] : 0;
-    if (first || calm) { g = { s0: end, s1: end, d0: d1, d1: d1, e0: e1, e1: e1, t0: 0, ms: 0 }; return; }
-    // Over the time the sharer took, a second at least, and never so long
-    // that the puck falls far behind.
-    var secs = Math.min(Math.max(e1 - e, 1), EVERY / 1000 + 8);
-    g = { s0: Math.min(s, end), s1: end, d0: d, d1: d1, e0: e, e1: e1, t0: performance.now(), ms: secs * 1000 };
-  }
-
-  function figures(type, m, s) {
-    var d = Math.max(0, m) / (imperial ? 1609.344 : 1000);
-    $("dist").textContent = d.toFixed(d < 10 ? 2 : 1) + (imperial ? " mi" : " km");
-    $("time").textContent = clock(s);
-    if (type === "cycle") {
-      $("paceLabel").textContent = "SPEED";
-      var h = s / 3600;
-      $("pace").textContent = h > 0 ? (d / h).toFixed(1) + (imperial ? " mph" : " km/h") : "-";
-    } else {
-      $("paceLabel").textContent = imperial ? "PACE /MI" : "PACE /KM";
-      $("pace").textContent = d > 0.05 ? clock(s / d) : "-";
-    }
-  }
-
-  // A frame: the puck, the route behind it, the figures, the camera.
-  function draw() {
-    raf = 0;
-    var r = last;
-    if (!r || !map) return;
-    var t = progress(), here = at(t);
-    figures(r.activity_type || "run", mix(g.d0, g.d1, t), mix(g.e0, g.e1, t));
-    if (here) {
-      var drawn = trail.slice(0, here.passed), tip = drawn[drawn.length - 1];
-      if (tip[0] !== here.p[0] || tip[1] !== here.p[1]) drawn.push(here.p);
-      if (drawn.length > 1) {
-        if (line) line.setLatLngs(drawn);
-        else line = L.polyline(drawn, { color: "#2563eb", weight: 5, opacity: .9 }).addTo(map);
-      } else if (line) { line.remove(); line = null; }
-      if (me) me.setLatLng(here.p);
-      if (!fitted) {
-        if (trail.length > 1) map.fitBounds(L.latLngBounds(trail), { paddingTopLeft: [30, 70], paddingBottomRight: [30, 220], maxZoom: 16 });
-        else map.setView(here.p, 16);
-        fitted = true;
-      } else if (followed && !r.ended_at) {
-        map.panTo(here.p, { animate: false });
-      }
-    } else if (!fitted) {
-      map.setView([20, 0], 2);
-    }
-    if (t < 1) raf = requestAnimationFrame(draw);
-  }
-
-  function kick() { if (!raf) raf = requestAnimationFrame(draw); }
-
-  // The sport's colour, as the app's badges have it: the theme's blue for
-  // every sport since Dec 15 2026 (walks were green, rides orange).
-  var TONES = { run: "#3b82f6", walk: "#3b82f6", cycle: "#3b82f6", track: "#3b82f6" };
+  // The sport's colour, as the app's badges have it.
+  var TONES = { run: "#3b82f6", walk: "#22c55e", cycle: "#f97316", track: "#a855f7" };
 
   function note(text) {
     $("note").hidden = false; $("note").textContent = text;
@@ -308,9 +196,10 @@
   }
 
   function show(r) {
+    var unit = imperial ? 1609.344 : 1000;
     var name = (r.display_name || "A friend").trim() || "A friend";
     var type = r.activity_type || "run";
-    var tone = TONES[type] || "#3b82f6";
+    var tone = TONES[type] || "#9e9e9e";
     document.documentElement.style.setProperty("--tone", tone);
     document.documentElement.style.setProperty("--strap", strapOf(tone));
     $("title").textContent = name + (name.endsWith("s") ? "' " : "'s ") + noun(type);
@@ -325,12 +214,23 @@
     var key = name + "|" + (photo || "");
     if (key !== face) { face = key; $("portrait").innerHTML = faceHtml(name, photo); }
     $("third").hidden = false; $("units").hidden = false; $("note").hidden = true;
+    var d = (r.distance_m || 0) / unit;
+    $("dist").textContent = d.toFixed(d < 10 ? 2 : 1) + (imperial ? " mi" : " km");
+    $("time").textContent = clock(r.elapsed_s || 0);
+    if (type === "cycle") {
+      $("paceLabel").textContent = "SPEED";
+      var h = (r.elapsed_s || 0) / 3600;
+      $("pace").textContent = h > 0 ? (d / h).toFixed(1) + (imperial ? " mph" : " km/h") : "-";
+    } else {
+      $("paceLabel").textContent = imperial ? "PACE /MI" : "PACE /KM";
+      $("pace").textContent = d > 0.05 ? clock((r.elapsed_s || 0) / d) : "-";
+    }
     $("mi").className = imperial ? "on" : ""; $("km").className = imperial ? "" : "on";
 
     var pts = Array.isArray(r.path) ? r.path.filter(function (p) {
       return Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]);
     }) : [];
-    var pos = r.lat != null && r.lng != null ? [r.lat, r.lng] : null;
+    if (r.lat != null && r.lng != null) pts.push([r.lat, r.lng]);
     if (!map) {
       map = L.map("map", { zoomControl: false, attributionControl: true });
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -340,17 +240,26 @@
       map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
       map.on("dragstart", function () { followed = false; });
     }
-    take(r, pts, pos);
-    if (pos) {
+    if (line) line.remove();
+    if (pts.length > 1) line = L.polyline(pts, { color: "#2563eb", weight: 5, opacity: .9 }).addTo(map);
+    if (r.lat != null && r.lng != null) {
+      var here = [r.lat, r.lng];
       var html = '<div class="puck' + (live && !stale ? " live" : "") + '"><div class="halo"></div>' +
         '<div class="ring"><div><div>' + faceHtml(name, photo) + '</div></div></div></div>';
       var icon = L.divIcon({ className: "", html: html, iconSize: [64, 64], iconAnchor: [32, 32] });
-      var here = at(progress());
-      if (!me) me = L.marker(here ? here.p : pos, { icon: icon, keyboard: false }).addTo(map);
-      else if (me._raceyaKey !== key + live + stale) me.setIcon(icon);
+      if (!me) me = L.marker(here, { icon: icon, keyboard: false }).addTo(map);
+      else { me.setLatLng(here); if (me._raceyaKey !== key + live + stale) me.setIcon(icon); }
       me._raceyaKey = key + live + stale;
+      if (!fitted) {
+        if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [30, 70], paddingBottomRight: [30, 220], maxZoom: 16 });
+        else map.setView(here, 16);
+        fitted = true;
+      } else if (followed && live) {
+        map.panTo(here);
+      }
+    } else if (!fitted) {
+      map.setView([20, 0], 2);
     }
-    kick();
   }
 
   function load() {
