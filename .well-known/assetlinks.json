@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ghostracer.ghost_racer",
+      "sha256_cert_fingerprints": [
+        "A1:96:4A:61:74:DC:3E:0E:77:67:ED:84:DD:25:FD:C9:E2:A5:5E:38:7D:2B:47:14:50:56:7F:BB:E5:6F:76:88",
+        "88:1F:CC:AA:FF:CB:86:F5:F9:9C:59:93:A8:60:C0:B3:7B:FB:AD:8C:B7:37:9D:1F:2A:82:53:DB:C2:82:19:D7"
+      ]
+    }
+  }
+]
