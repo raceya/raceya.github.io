@@ -1,25 +1,462 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Race Ya!</title>
+<title>Race Ya! Race your past self</title>
+<meta name="description" content="Race Ya turns every run, walk and ride into a race against a rival: your own best, a coach or a friend. Start anywhere. For Android.">
+<meta name="theme-color" content="#0F1A2A">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Race Ya!">
+<meta property="og:title" content="Race Ya! Race your past self">
+<meta property="og:description" content="Every run, walk and ride becomes a race against your own best, a coach or a friend. Start anywhere.">
+<meta property="og:url" content="https://raceya.github.io/">
+<meta property="og:image" content="https://raceya.github.io/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Race Ya! A glowing runner chasing a robot rival on a night route.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 640px;
-         margin: 0 auto; padding: 60px 20px; color: #1a1a1a; line-height: 1.6; }
-  h1 { font-size: 2em; margin-bottom: 4px; }
-  .tag { color: #666; margin-top: 0; }
-  a { color: #2563eb; }
-  ul { padding-left: 1.2em; }
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --night: #0F1A2A;
+  --night-hi: #2B3D58;
+  --night-lo: #060914;
+  --ice: #9ACFEA;
+  --frost: #F8FDFF;
+  --rival: #A6B8CC;
+  --ahead: #4ADE80;
+  --behind: #F87171;
+  --blue: #2563EB;
+  --blue-lt: #60A5FA;
+
+  --ground: #EBEDF2;
+  --ground-2: #FFFFFF;
+  --text: #0F1A2A;
+  --rule: #DCE0E9;
+  --link: #1D4ED8;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #16171B;
+    --ground-2: #1B1C21;
+    --text: #F5F5F5;
+    --rule: #2B2C32;
+    --link: #93C5FD;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-stretch: 100%;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--link); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--blue-lt); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* The night: where the race happens. */
+.night {
+  position: relative;
+  overflow: hidden;
+  color: var(--frost);
+  background:
+    radial-gradient(52% 46% at 74% 36%, rgba(154, 207, 234, 0.16), transparent 72%),
+    linear-gradient(180deg, var(--night-hi) 0%, var(--night) 44%, var(--night-lo) 100%);
+}
+.night a { color: var(--frost); }
+.night-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.night-lines path { fill: none; stroke: rgba(154, 207, 234, 0.09); stroke-width: 1.5; }
+.night > .wrap { position: relative; }
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-stretch: 70%;
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
+.nav-get { font-weight: 600; font-size: 1rem; }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: 24px;
+  padding-top: 28px;
+}
+h1 {
+  margin: 0 0 22px;
+  font-stretch: 62%;
+  font-weight: 850;
+  font-size: clamp(3.75rem, 10.5vw, 8.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.lede {
+  max-width: 31em;
+  margin: 0 0 30px;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: #E6F0F8;
+}
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin: 0; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 14px;
+  background: var(--blue-lt);
+  color: #06101F;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  text-decoration: none;
+}
+.night .btn { color: #06101F; }
+.btn:hover { background: #93C5FD; }
+.cta-note { font-size: 1rem; color: #E6F0F8; }
+.hero-art img { width: 100%; max-width: 600px; margin-left: auto; }
+
+/* The race: you, your best, and the gap between you. */
+.race {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding-top: 40px;
+  padding-bottom: 72px;
+}
+.track { position: relative; margin: 0 8px; }
+.track svg { display: block; width: 100%; height: auto; overflow: visible; }
+#route { fill: none; stroke: #2E4A66; stroke-width: 3; stroke-linecap: round; }
+#trail { fill: none; stroke: var(--ice); stroke-width: 3; stroke-linecap: round; }
+.puck {
+  position: absolute;
+  display: none;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+}
+.js .puck { display: block; }
+.puck.you { background: var(--frost); box-shadow: 0 0 0 5px rgba(154, 207, 234, 0.3); z-index: 2; }
+.puck.rival { background: var(--rival); box-shadow: 0 0 0 5px rgba(166, 184, 204, 0.2); }
+.puck .tag {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.puck.you .tag { bottom: calc(100% + 12px); color: var(--frost); }
+.puck.rival .tag { top: calc(100% + 12px); color: #DCE5EE; }
+.readout { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.gap {
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: clamp(3rem, 6.5vw, 4.75rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.state { font-size: 1.1875rem; font-weight: 600; }
+.state.ahead { color: var(--ahead); }
+.state.behind { color: var(--behind); }
+.state.level { color: var(--ice); }
+
+/* The rest of the app, by daylight. */
+.feature { padding: 104px 0; background: var(--ground); }
+.feature.alt { background: var(--ground-2); }
+.feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 412px);
+  align-items: center;
+  gap: 72px;
+}
+.feature.alt .feature-grid { grid-template-columns: minmax(0, 412px) minmax(0, 1fr); }
+.feature.alt .shot { order: -1; }
+h2 {
+  margin: 0 0 18px;
+  font-stretch: 66%;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 5.2vw, 3.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.003em;
+  text-wrap: balance;
+}
+.feature-text p { max-width: 30em; margin: 0; }
+.shot { margin: 0; }
+.shot img { width: 100%; border-radius: 20px; border: 1px solid var(--rule); }
+.shot.sheet img { border-radius: 6.8% / 5.16%; }
+
+.more { padding: 96px 0 104px; background: var(--ground-2); }
+.more h2 { margin-bottom: 40px; }
+.more-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 56px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.more-list li { padding: 22px 0 26px; border-top: 1px solid var(--rule); }
+h3 { margin: 0 0 6px; font-stretch: 85%; font-weight: 700; font-size: 1.3125rem; line-height: 1.25; }
+.more-list p { margin: 0; max-width: 30em; }
+
+.closing { padding: 112px 0 120px; }
+.closing h2 { max-width: 12em; margin-bottom: 32px; color: var(--frost); }
+
+.foot { padding: 44px 0 56px; background: var(--ground); font-size: 1rem; }
+.foot-inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 32px; }
+.foot-brand { margin: 0; font-stretch: 70%; font-weight: 800; font-size: 1.375rem; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+.foot-copy { margin: 0; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 8px; padding-top: 12px; }
+  .hero-art img { max-width: 440px; margin: 8px auto 0; }
+  .race { grid-template-columns: 1fr; gap: 36px; padding-top: 24px; }
+  .feature { padding: 72px 0; }
+  .feature-grid, .feature.alt .feature-grid { grid-template-columns: 1fr; gap: 36px; }
+  .feature.alt .shot { order: 0; }
+  .shot { max-width: 412px; }
+  .more { padding: 72px 0 80px; }
+  .more-list { grid-template-columns: 1fr; }
+  .closing { padding: 80px 0 88px; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  .nav { padding-top: 16px; padding-bottom: 16px; }
+  .lede { font-size: 1.125rem; }
+  .race { padding-bottom: 56px; }
+  .puck .tag { font-size: 0.8125rem; }
+}
 </style>
 </head>
 <body>
-<h1>Race Ya!</h1>
-<p class="tag">GPS ghost racing. Race your past self, AI coaches, and friends.</p>
-<ul>
-  <li><a href="privacy.html">Privacy Policy</a></li>
-  <li><a href="account-deletion.html">Account Deletion</a></li>
-</ul>
-<p>Support: contact the developer at <strong>raceyagame@gmail.com</strong>.</p>
+<header class="night">
+  <svg class="night-lines" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 210 C 260 120, 520 300, 820 210 S 1260 90, 1500 170"/>
+    <path d="M-40 380 C 300 300, 560 470, 900 380 S 1300 280, 1500 360"/>
+    <path d="M-40 640 C 240 560, 600 720, 960 620 S 1320 520, 1500 600"/>
+  </svg>
+
+  <nav class="wrap nav" aria-label="Race Ya">
+    <a class="brand" href="./"><img src="images/apple-touch-icon.png" width="34" height="34" alt=""><span>Race Ya!</span></a>
+    <a class="nav-get" href="https://play.google.com/store/apps/details?id=com.ghostracer.ghost_racer">Get the app</a>
+  </nav>
+
+  <div class="wrap hero">
+    <div class="hero-text">
+      <h1>Race your past self.</h1>
+      <p class="lede">Or a coach, or a friend. Race Ya turns every run, walk and ride into a race you can start anywhere: your rival runs your path at the pace you picked.</p>
+      <p class="cta-row">
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.ghostracer.ghost_racer">Get it on Google Play</a>
+        <span class="cta-note">For Android</span>
+      </p>
+    </div>
+    <div class="hero-art">
+      <img src="images/runner-and-rival.webp" width="760" height="524" alt="A glowing runner chasing a robot rival.">
+    </div>
+  </div>
+
+  <div class="wrap race" role="img" aria-label="A race against your best: you catch your rival and finish four seconds ahead.">
+    <p class="readout" aria-hidden="true"><span class="gap" id="gap">+0:04</span><span class="state ahead" id="state">ahead of your best</span></p>
+    <div class="track" aria-hidden="true">
+      <svg viewBox="0 0 1000 120">
+        <path id="route" d="M 8 80 C 120 30, 220 28, 330 62 S 520 112, 640 72 S 860 20, 992 50"/>
+        <path id="trail" d="M 8 80 C 120 30, 220 28, 330 62 S 520 112, 640 72 S 860 20, 992 50"/>
+      </svg>
+      <span class="puck rival" id="puck-rival"><span class="tag">Your best</span></span>
+      <span class="puck you" id="puck-you"><span class="tag">You</span></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="feature">
+    <div class="wrap feature-grid">
+      <div class="feature-text">
+        <h2>Pick who you race.</h2>
+        <p>Your three best times at the distance, the run you're looking at and your average line up as rivals. Choose one, or race a few at once. You can race a coach's pace or a friend's run too.</p>
+      </div>
+      <figure class="shot sheet">
+        <picture>
+          <source srcset="images/screen-pick-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="images/screen-pick.webp" width="824" height="1086" loading="lazy" alt="The race sheet for a 5 mile loop, with gold, silver and bronze times, this run and the average to pick from, and a Start race button.">
+        </picture>
+      </figure>
+    </div>
+  </section>
+
+  <section class="feature alt">
+    <div class="wrap feature-grid">
+      <div class="feature-text">
+        <h2>Every route keeps score.</h2>
+        <p>Save a route as a rival and each race goes on its record: wins, losses, your streak and the last ten results at a glance.</p>
+      </div>
+      <figure class="shot">
+        <picture>
+          <source srcset="images/screen-routes-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="images/screen-routes.webp" width="824" height="930" loading="lazy" alt="Rival routes as cards, each with its distance, the rival's time, a win and loss record and dots for the last ten races.">
+        </picture>
+      </figure>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap feature-grid">
+      <div class="feature-text">
+        <h2>Race your crew.</h2>
+        <p>Follow friends, race their runs and see who's out front this week, this month and all time.</p>
+      </div>
+      <figure class="shot">
+        <picture>
+          <source srcset="images/screen-crew-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="images/screen-crew.webp" width="824" height="1039" loading="lazy" alt="The crew ranking: a podium for the top three, then everyone else with their miles, your rank and the crew's total.">
+        </picture>
+      </figure>
+    </div>
+  </section>
+
+  <section class="more">
+    <div class="wrap">
+      <h2>Also in Race Ya</h2>
+      <ul class="more-list">
+        <li>
+          <h3>Share it live</h3>
+          <p>Send a link and friends follow your run on a map while you're out.</p>
+        </li>
+        <li>
+          <h3>Climb a summit</h3>
+          <p>Take on mountains and city-to-city routes, one activity at a time.</p>
+        </li>
+        <li>
+          <h3>Runs, walks and rides</h3>
+          <p>Record with GPS, or bring your activities in from Health Connect.</p>
+        </li>
+        <li>
+          <h3>Badges and events</h3>
+          <p>Earn badges as you go and join events with pacers to train against.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="night closing">
+    <div class="wrap">
+      <h2>Your rival is ready when you are.</h2>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.ghostracer.ghost_racer">Get it on Google Play</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p class="foot-brand">Race Ya!</p>
+    <ul class="foot-links">
+      <li><a href="privacy.html">Privacy Policy</a></li>
+      <li><a href="account-deletion.html">Account Deletion</a></li>
+      <li>Support: <a href="mailto:raceyagame@gmail.com">raceyagame@gmail.com</a></li>
+    </ul>
+    <p class="foot-copy">&copy; 2026 Race Ya</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var route = document.getElementById('route');
+  if (!route || !route.getTotalLength) return;
+  document.documentElement.classList.add('js');
+  var trail = document.getElementById('trail');
+  var you = document.getElementById('puck-you');
+  var rival = document.getElementById('puck-rival');
+  var gapEl = document.getElementById('gap');
+  var stateEl = document.getElementById('state');
+  var len = route.getTotalLength();
+  trail.style.strokeDasharray = len + ' ' + len;
+
+  function place(el, f) {
+    var p = route.getPointAtLength(len * f);
+    el.style.left = (p.x / 10) + '%';
+    el.style.top = (p.y / 1.2) + '%';
+  }
+  function smooth(t) { return t * t * (3 - 2 * t); }
+  function clock(s) {
+    var a = Math.abs(s);
+    return Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+  }
+  // The race as it unfolds: your best holds a steady pace; you start six
+  // seconds down, catch it a little past halfway and finish four ahead.
+  function draw(t) {
+    var gap = Math.round(-6 + 10 * smooth(t));
+    var r = 0.14 + 0.68 * t;
+    var u = r + (-6 + 10 * smooth(t)) * 0.02;
+    place(rival, r);
+    place(you, u);
+    trail.style.strokeDashoffset = len * (1 - u);
+    gapEl.textContent = gap > 0 ? '+' + clock(gap) : clock(gap);
+    stateEl.textContent = gap > 0 ? 'ahead of your best' : gap < 0 ? 'behind your best' : 'level with your best';
+    stateEl.className = 'state ' + (gap > 0 ? 'ahead' : gap < 0 ? 'behind' : 'level');
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    draw(1);
+    return;
+  }
+  draw(0);
+  var duration = 9000, start = null;
+  function step(now) {
+    if (start === null) start = now;
+    var t = Math.min(1, (now - start) / duration);
+    draw(t);
+    if (t < 1) requestAnimationFrame(step);
+  }
+  setTimeout(function () { requestAnimationFrame(step); }, 700);
+})();
+</script>
 </body>
 </html>
