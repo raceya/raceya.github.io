@@ -1,22 +1,190 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Race Ya! Privacy Policy</title>
+<meta name="theme-color" content="#0F1A2A">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="canonical" href="https://raceya.com/privacy.html">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 760px;
-         margin: 0 auto; padding: 24px 20px 80px; color: #1a1a1a; line-height: 1.6; }
-  h1 { font-size: 1.7em; margin-bottom: 0; }
-  .date { color: #666; margin-top: 4px; }
-  h2 { font-size: 1.15em; margin-top: 2em; border-bottom: 1px solid #e5e5e5; padding-bottom: 4px; }
-  code { background: #f4f4f4; padding: 1px 5px; border-radius: 4px; }
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+:root {
+  --night: #0F1A2A;
+  --night-hi: #2B3D58;
+  --night-lo: #060914;
+  --ice: #9ACFEA;
+  --frost: #F8FDFF;
+  --mist: #E6F0F8;
+  --blue-lt: #60A5FA;
+  --ground: #EBEDF2;
+  --page: #FFFFFF;
+  --text: #0F1A2A;
+  --rule: #DCE0E9;
+  --link: #1D4ED8;
+  --chip: #EEF3FB;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #16171B;
+    --page: #1B1C21;
+    --text: #F5F5F5;
+    --rule: #2B2C32;
+    --link: #93C5FD;
+    --chip: #232733;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+a { color: var(--link); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--blue-lt); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* How far down the page you are, as a race to the finish. */
+.progress { position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 10; pointer-events: none; }
+.progress span { position: absolute; left: 0; top: 0; height: 4px; width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, var(--ice), var(--blue-lt)); }
+.progress span::after { content: ""; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--frost); box-shadow: 0 0 0 4px rgba(154, 207, 234, 0.35); opacity: 0; transition: opacity .2s; }
+.progress.on span::after { opacity: 1; }
+
+.night {
+  position: relative;
+  overflow: hidden;
+  color: var(--frost);
+  background:
+    radial-gradient(50% 70% at 80% 20%, rgba(154, 207, 234, 0.16), transparent 72%),
+    linear-gradient(180deg, var(--night-hi) 0%, var(--night) 55%, var(--night-lo) 100%);
+}
+.night a { color: var(--frost); }
+.night-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.night-lines path { fill: none; stroke: rgba(154, 207, 234, 0.1); stroke-width: 1.5; }
+.night > .wrap { position: relative; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; padding-bottom: 22px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-stretch: 70%; font-weight: 800; font-size: 1.5rem; line-height: 1; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
+.nav-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 22px; font-weight: 600; font-size: 1rem; }
+.nav-links a { text-decoration: none; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { text-decoration: underline; }
+.doc-head { padding-top: 34px; padding-bottom: 64px; }
+.doc-head h1 {
+  margin: 0;
+  max-width: 14em;
+  font-stretch: 62%;
+  font-weight: 850;
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.doc-head p { margin: 16px 0 0; color: var(--mist); font-size: 1.0625rem; }
+
+.doc-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 56px; align-items: start; padding-top: 56px; padding-bottom: 96px; }
+.toc { position: sticky; top: 32px; font-size: 0.9375rem; line-height: 1.4; }
+.toc-title { margin: 0 0 12px; font-weight: 700; }
+.toc ol { margin: 0; padding: 0; list-style: none; border-left: 2px solid var(--rule); }
+.toc li { margin: 0; }
+.toc a { display: block; padding: 7px 0 7px 14px; margin-left: -2px; border-left: 2px solid transparent; color: var(--text); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+.toc a.on { border-left-color: var(--blue-lt); font-weight: 700; }
+.doc { max-width: 44rem; background: var(--page); border: 1px solid var(--rule); border-radius: 24px; padding: 44px 48px 36px; }
+.doc > :first-child { margin-top: 0; }
+.doc h1 { font-stretch: 66%; font-weight: 850; font-size: 2.75rem; line-height: 0.95; margin: 0 0 18px; }
+.doc h2 {
+  margin: 2.2em 0 0.6em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--rule);
+  font-stretch: 72%;
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.003em;
+  text-wrap: balance;
+}
+.doc > h2:first-child { padding-top: 0; border-top: 0; }
+.doc h3 { margin: 1.6em 0 0.4em; font-stretch: 85%; font-weight: 700; font-size: 1.25rem; line-height: 1.25; }
+.doc p, .doc ul, .doc ol { margin: 0 0 1.1em; }
+.doc ul, .doc ol { padding-left: 1.3em; }
+.doc li { margin: 0.25em 0; }
+.doc li::marker { color: var(--blue-lt); }
+.doc strong { font-weight: 700; }
+.doc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  background: var(--chip);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.08em 0.4em;
+}
+.doc .date { color: var(--text); }
+.doc hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+
+.foot { padding: 44px 0 56px; background: var(--ground); border-top: 1px solid var(--rule); font-size: 1rem; }
+.foot-inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 32px; }
+.foot-brand { margin: 0; font-stretch: 70%; font-weight: 800; font-size: 1.375rem; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+.foot-copy { margin: 0; }
+
+@media (max-width: 1000px) {
+  .doc-layout { grid-template-columns: 1fr; gap: 0; padding-top: 32px; }
+  .toc { display: none; }
+  .doc { max-width: none; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  .nav { padding-top: 16px; padding-bottom: 16px; }
+  .nav-links .opt { display: none; }
+  .doc-head { padding-top: 18px; padding-bottom: 44px; }
+  .doc-layout { padding-top: 0; padding-bottom: 64px; }
+  .doc-layout.wrap { padding: 0; }
+  .doc { border-radius: 0; border-left: 0; border-right: 0; padding: 32px 18px 24px; }
+  .doc h2 { font-size: 1.75rem; }
+}
 </style>
 </head>
 <body>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+<header class="night">
+  <svg class="night-lines" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-40 120 C 260 40, 520 210, 820 120 S 1260 20, 1500 90"/>
+    <path d="M-40 300 C 300 220, 560 380, 900 300 S 1300 200, 1500 280"/>
+  </svg>
+  <nav class="wrap nav" aria-label="Race Ya">
+    <a class="brand" href="./"><img src="images/apple-touch-icon.png" width="34" height="34" alt=""><span>Race Ya!</span></a>
+    <div class="nav-links">
+      <a class="opt" href="./">Home</a>
+      <a class="opt" href="privacy.html">Privacy</a>
+      <a class="opt" href="account-deletion.html">Account deletion</a>
+      <a href="https://play.google.com/store/apps/details?id=com.ghostracer.ghost_racer">Get the app</a>
+    </div>
+  </nav>
+  <div class="wrap doc-head">
 <h1>Race Ya! Privacy Policy</h1>
-<p class="date">Effective date: December 14, 2026</p>
-
+<p class="date">Effective date: December 18, 2026</p>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <aside class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ol id="toc"></ol>
+  </aside>
+  <main class="doc" id="doc">
+<!-- raceya-doc-start -->
 <p>Race Ya! ("the app") is a GPS activity tracking and racing app developed by the
 Race Ya Team ("we", "us"). This policy explains what information the app
 collects, how it is used, and the choices you have. The short version: your
@@ -24,10 +192,14 @@ data exists to make your own tracking and racing work, we do not sell it, and
 the app shows no ads.</p>
 
 <h2>Information we collect</h2>
-<p><strong>Account information.</strong> You sign in with your Google account.
-When you do, we receive your name, email address, and profile picture from
-Google. Sign-in is handled by our backend provider Supabase. We never see
-your Google password.</p>
+<p><strong>Account information.</strong> You sign in with your Google account
+or with a code we email to you. With Google, we receive your name, email
+address, and profile picture from Google; with an email code, we receive the
+email address you enter. Sign-in is handled by our backend provider Supabase,
+which also sends the code. We never see your Google password. Before a code is
+sent, a Cloudflare Turnstile check runs on the email form to keep automated
+sign-ups out: Cloudflare receives technical information about your device and
+connection for that check, and we receive only whether it passed.</p>
 
 <p><strong>Location and activity data.</strong> The core of the app. While you
 record a run, walk, or ride, the app collects precise GPS location to build
@@ -88,12 +260,21 @@ wager submissions. Our service providers process data on our behalf: Supabase
 (database, authentication, storage), Google Firebase (push notifications),
 Mapbox (map display, routing, and road matching; map requests include your
 device IP and the coordinates being displayed or matched), RevenueCat
-(subscription validation), and Google Play (billing).</p>
+(subscription validation), Cloudflare (the check on the email sign-in form, and
+the Race Ya website at raceya.com, including profile pages), and Google Play
+(billing).</p>
 
 <p>Bounties you post on your best efforts are visible to the people who follow
 you, along with the names and times of the people who beat them. A weekly crew
 raid's progress (the crew name, the villain and the damage dealt) is visible
 to the friends in your crew.</p>
+
+<p><strong>Profile pages.</strong> Your profile has a page on the Race Ya
+website, at raceya.com/u/ followed by your username, which you can share from
+the app and which anyone with the link can open. Unless your profile is
+private, it shows your display name, profile picture, bio, and the number and
+total distance of your activities that are not private. If your profile is
+private, the page shows none of these.</p>
 
 <p><strong>Health Connect data.</strong> Workouts you bring in from Health
 Connect are shared like the activities you record: the people you allow to see
@@ -108,8 +289,8 @@ Connect policy.</p>
 <p><strong>Live tracking.</strong> Live sharing is off unless you turn it on
 for a recording. When you do, the app sends your route, your current position,
 your distance and your time to our servers about every 15 seconds, and anyone
-you give the link to can see them on a web page at raceya.github.io until the
-recording ends. The link contains a random code and stops working 24 hours
+you give the link to can see them on a web page on the Race Ya website until
+the recording ends. The link contains a random code and stops working 24 hours
 after it starts. The live page loads map images from OpenStreetMap, which
 receives the viewer's IP address and the area of the map being shown.</p>
 
@@ -120,7 +301,7 @@ servers on the next sync. To delete your account and all associated data,
 use the delete option in the app's settings, or email us at the address below
 from your account email and we will delete your account and data within 30
 days. The steps are also at
-<a href="https://raceya.github.io/account-deletion.html">raceya.github.io/account-deletion.html</a>.</p>
+<a href="https://raceya.com/account-deletion.html">raceya.com/account-deletion.html</a>.</p>
 
 <p>Sleep and resting heart rate from Health Connect are never stored by the app:
 they are read again each time they are shown. Workouts brought in from Health
@@ -143,6 +324,63 @@ with a new effective date.</p>
 
 <h2>Contact</h2>
 <p>Race Ya Team<br>
-Email: <code>support@raceya.com</code></p>
+Email: <a href="mailto:support@raceya.com">support@raceya.com</a></p>
+<!-- raceya-doc-end -->
+  </main>
+</div>
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p class="foot-brand">Race Ya!</p>
+    <ul class="foot-links">
+      <li><a href="./">Home</a></li>
+      <li><a href="privacy.html">Privacy Policy</a></li>
+      <li><a href="account-deletion.html">Account Deletion</a></li>
+      <li>Support: <a href="mailto:support@raceya.com">support@raceya.com</a></li>
+    </ul>
+    <p class="foot-copy">&copy; 2026 Race Ya</p>
+  </div>
+</footer>
+<script>
+(function () {
+  var here = location.pathname.split('/').pop() || 'index.html';
+  Array.prototype.forEach.call(document.querySelectorAll('.nav-links a'), function (a) {
+    if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
+  });
+  // A contents list from the page's sections.
+  var doc = document.getElementById('doc');
+  var toc = document.getElementById('toc');
+  var heads = doc.querySelectorAll('h2');
+  var links = [];
+  Array.prototype.forEach.call(heads, function (h, i) {
+    if (!h.id) {
+      h.id = (h.textContent || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'part-' + i;
+    }
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    li.appendChild(a);
+    toc.appendChild(li);
+    links.push(a);
+  });
+  if (!heads.length) toc.parentNode.style.display = 'none';
+  // How far down the page you are, and which section you are in.
+  var bar = document.getElementById('progress');
+  var onScroll = function () {
+    var max = document.documentElement.scrollHeight - innerHeight;
+    var p = max > 0 ? Math.min(1, scrollY / max) : 1;
+    bar.style.setProperty('--p', p);
+    bar.parentNode.classList.toggle('on', p > 0.002);
+    var current = -1;
+    Array.prototype.forEach.call(heads, function (h, i) {
+      if (h.getBoundingClientRect().top < innerHeight * 0.3) current = i;
+    });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === current); });
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
 </body>
 </html>
