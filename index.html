@@ -6,6 +6,16 @@
 <title>Race Ya! Race your past self</title>
 <meta name="description" content="Race Ya turns every run, walk and ride into a race against a rival: your own best, a coach or a friend. Start anywhere. For Android.">
 <meta name="theme-color" content="#0F1A2A">
+<script>
+  // The site's address is raceya.com: GitHub Pages' own sends there, once
+  // a visit, so an old raceya.com that sends back cannot make a loop.
+  try {
+    if (location.hostname === "raceya.github.io" && !sessionStorage.getItem("raceya-moved")) {
+      sessionStorage.setItem("raceya-moved", "1");
+      location.replace("https://raceya.com/" + location.search + location.hash);
+    }
+  } catch (e) {}
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -13,12 +23,13 @@
 <meta property="og:site_name" content="Race Ya!">
 <meta property="og:title" content="Race Ya! Race your past self">
 <meta property="og:description" content="Every run, walk and ride becomes a race against your own best, a coach or a friend. Start anywhere.">
-<meta property="og:url" content="https://raceya.github.io/">
-<meta property="og:image" content="https://raceya.github.io/images/og.jpg">
+<meta property="og:url" content="https://raceya.com/">
+<meta property="og:image" content="https://raceya.com/images/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Race Ya! A glowing runner chasing a robot rival on a night route.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://raceya.com/">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face {
@@ -341,7 +352,7 @@ h3 { margin: 0 0 6px; font-stretch: 85%; font-weight: 700; font-size: 1.3125rem;
       <figure class="shot">
         <picture>
           <source srcset="images/screen-routes-dark.webp" media="(prefers-color-scheme: dark)">
-          <img src="images/screen-routes.webp" width="824" height="930" loading="lazy" alt="Rival routes as cards, each with its distance, the rival's time, a win and loss record and dots for the last ten races.">
+          <img src="images/screen-routes.webp" width="824" height="913" loading="lazy" alt="Rival routes as cards, each with its distance, the rival's time, a win and loss record and dots for the last ten races.">
         </picture>
       </figure>
     </div>
@@ -400,7 +411,7 @@ h3 { margin: 0 0 6px; font-stretch: 85%; font-weight: 700; font-size: 1.3125rem;
     <ul class="foot-links">
       <li><a href="privacy.html">Privacy Policy</a></li>
       <li><a href="account-deletion.html">Account Deletion</a></li>
-      <li>Support: <a href="mailto:raceyagame@gmail.com">raceyagame@gmail.com</a></li>
+      <li>Support: <a href="mailto:support@raceya.com">support@raceya.com</a></li>
     </ul>
     <p class="foot-copy">&copy; 2026 Race Ya</p>
   </div>
