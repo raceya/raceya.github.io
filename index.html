@@ -59,6 +59,8 @@
   --text: #0F1A2A;
   --rule: #DCE0E9;
   --link: #1D4ED8;
+  --key: #FFFFFF;
+  --key-line: #C7D2E4;
   color-scheme: light dark;
 }
 
@@ -69,6 +71,8 @@
     --text: #F5F5F5;
     --rule: #2B2C32;
     --link: #93C5FD;
+    --key: #1F2633;
+    --key-line: #34405A;
   }
 }
 
@@ -251,10 +255,27 @@ h1 {
 .js .closing.in .closing-art img { transform: none; opacity: 1; }
 
 .foot { padding: 44px 0 56px; background: var(--ground); font-size: 1rem; }
-.foot-inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 32px; }
+.foot-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; }
 .foot-brand { margin: 0; font-stretch: 70%; font-weight: 800; font-size: 1.375rem; }
-.foot-links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+/* The links as buttons (Dec 19 2026, Bucci: "make these like a btn
+   instead"): flat keys, an icon each, the page you are on filled. */
+.foot-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.foot-btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  min-height: 46px; padding: 0 18px; border-radius: 12px;
+  background: var(--key); border: 1px solid var(--key-line); color: var(--text);
+  font-weight: 650; font-size: 1rem; line-height: 1.2; text-decoration: none;
+}
+.foot-btn svg { flex: none; width: 18px; height: 18px; color: var(--link); }
+.foot-btn:hover { border-color: var(--link); }
+.foot-btn[aria-current="page"] { background: var(--blue-lt); border-color: var(--blue-lt); color: #06101F; }
+.foot-btn[aria-current="page"] svg { color: #06101F; }
 .foot-copy { margin: 0; }
+/* On a phone, one under another, the width of the page. */
+@media (max-width: 600px) {
+  .foot-links { flex-direction: column; width: 100%; }
+  .foot-btn { display: flex; }
+}
 
 @media (max-width: 960px) {
   .panels { grid-template-columns: 1fr; max-width: 560px; }
@@ -471,9 +492,9 @@ h1 {
   <div class="wrap foot-inner">
     <p class="foot-brand">Race Ya!</p>
     <ul class="foot-links">
-      <li><a href="privacy.html">Privacy Policy</a></li>
-      <li><a href="account-deletion.html">Account Deletion</a></li>
-      <li>Support: <a href="mailto:support@raceya.com">support@raceya.com</a></li>
+      <li><a class="foot-btn" href="privacy.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 19.5 6v5.5c0 4.6-3.1 8.3-7.5 9.5-4.4-1.2-7.5-4.9-7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>Privacy Policy</a></li>
+      <li><a class="foot-btn" href="account-deletion.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7 7.5 20h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg>Account Deletion</a></li>
+      <li><a class="foot-btn" href="mailto:support@raceya.com" aria-label="Email support at support@raceya.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>support@raceya.com</a></li>
     </ul>
     <p class="foot-copy">&copy; 2026 Race Ya</p>
   </div>
