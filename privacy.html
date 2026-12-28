@@ -197,7 +197,7 @@ a { color: var(--link); text-underline-offset: 0.18em; }
   </nav>
   <div class="wrap doc-head">
 <h1>Race Ya! Privacy Policy</h1>
-<p class="date">Effective date: December 27, 2026</p>
+<p class="date">Effective date: December 28, 2026</p>
   </div>
 </header>
 <div class="wrap doc-layout">
@@ -233,7 +233,12 @@ location in the background outside of an active recording. If you connect a
 heart rate sensor, heart rate readings are recorded with the activity. If you
 allow Physical activity access, the app reads your phone's step counter during
 a recording to save your step count and cadence with the activity. That
-permission is optional, and the app records without it.</p>
+permission is optional, and the app records without it. During a recording the app
+also reads your phone's motion sensor, to notice when you stop and when you go on,
+and its air pressure sensor, where the phone has one, to work out how far you
+climbed; the climbing is saved with the activity. On your goals page the motion
+sensor keeps the drink in the bottles level. What the motion sensor reads is not
+saved and not sent anywhere.</p>
 
 <p id="health-connect"><strong>Health Connect (Android).</strong> Health Connect is
 off unless you connect it in the app (Settings, Import and export, Health Connect). When you
@@ -258,15 +263,19 @@ are stored so they can sync across your devices and be shared as described
 below.</p>
 
 <p id="ai-self"><strong>Your AI self.</strong> The app learns how you move from your own
-activities and makes a model of it, your AI self, which races and coaches you. The
+activities and makes a model of it, your AI self, which races and coaches you. Your
+training plan, your predictions, your likely finish at an event and the odds of your
+wagers are worked out with it. The
 learning happens on your phone and the model stays there, unless you turn on Friends
 can race yours. While that is on, a copy of the model is kept on our servers, and
-friends who follow you and whom you follow can bring it to their phones to race it.
+friends who follow you and whom you follow can bring it to their phones to race it and
+to work out the odds of a wager with you.
 The copy says how far and at what time of day you usually go, how fast you tend to be
 over a distance, on hills, in heat and in wind, and how many activities it learned
 from. It holds none of those activities, no routes, no places and no dates. Turn it
 off again, delete your AI self or delete your account, and the copy on our servers is
-deleted.</p>
+deleted. Your phone also learns from your own routes which way you usually take at a
+corner, so that it can light up before you get there. That is not sent anywhere.</p>
 
 <p id="your-runner"><strong>Your runner, and your films.</strong> The runners and riders the
 app draws carry the head from a profile photo. Your phone finds where the face is in the
@@ -301,8 +310,9 @@ wagers. We do not sell personal data and we do not use it for advertising.</p>
 <h2>Sharing</h2>
 <p>Data is shared only as the features require. People you allow to follow you
 can see the activities you share, including routes, and wager participants see
-wager submissions. People who can see your profile see the runner you picked. What
-you enter as your gender in your profile is not shown to them. Our service providers process data on our behalf: Supabase
+wager submissions. People who can see your profile see the runner you picked, a man
+or a woman: it is one choice, made in Settings or as male or female under your body on
+your profile. Your weight, height and age are not shown to them. Our service providers process data on our behalf: Supabase
 (database, authentication, storage), Google Firebase (push notifications),
 Mapbox (map display, routing, and road matching; map requests include your
 device IP and the coordinates being displayed or matched), OpenFreeMap, the U.S.
