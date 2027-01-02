@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race Ya! and Garmin</title>
+<meta name="theme-color" content="#0F1A2A">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="canonical" href="https://raceya.com/garmin/">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+:root {
+  --night: #0F1A2A;
+  --night-hi: #2B3D58;
+  --night-lo: #060914;
+  --ice: #9ACFEA;
+  --frost: #F8FDFF;
+  --mist: #E6F0F8;
+  --blue-lt: #60A5FA;
+  --ground: #EBEDF2;
+  --page: #FFFFFF;
+  --text: #0F1A2A;
+  --rule: #DCE0E9;
+  --link: #1D4ED8;
+  --good: #15803D;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #16171B;
+    --page: #1B1C21;
+    --text: #F5F5F5;
+    --rule: #2B2C32;
+    --link: #93C5FD;
+    --good: #4ADE80;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: var(--text);
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+a { color: var(--link); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--blue-lt); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: 100%; max-width: 720px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.night {
+  color: var(--frost);
+  background:
+    radial-gradient(50% 70% at 80% 20%, rgba(154, 207, 234, 0.16), transparent 72%),
+    linear-gradient(180deg, var(--night-hi) 0%, var(--night) 55%, var(--night-lo) 100%);
+}
+.nav { padding-top: 22px; padding-bottom: 22px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--frost); text-decoration: none; font-stretch: 70%; font-weight: 800; font-size: 1.5rem; line-height: 1; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
+.head { padding-top: 26px; padding-bottom: 36px; }
+.head h1 {
+  margin: 0;
+  font-stretch: 62%;
+  font-weight: 850;
+  font-size: clamp(2.6rem, 11vw, 4.5rem);
+  line-height: 0.92;
+  text-wrap: balance;
+}
+main { flex: 1; }
+.card {
+  margin-top: 24px;
+  margin-bottom: 56px;
+  background: var(--page);
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+  padding: 30px 28px 26px;
+}
+.card p { margin: 0 0 1em; }
+.card p:last-child { margin-bottom: 0; }
+.lead { font-weight: 700; font-size: 1.1875rem; line-height: 1.4; }
+.mark { display: flex; align-items: flex-start; gap: 14px; }
+.mark svg { flex: none; width: 30px; height: 30px; margin-top: 2px; color: var(--link); }
+.ok .mark svg { color: var(--good); }
+.foot { padding: 26px 0 40px; border-top: 1px solid var(--rule); font-size: 1rem; }
+.foot p { margin: 0; }
+/* On a phone: only the sides, so that what is over and under the head stays. */
+@media (max-width: 600px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .nav { padding-top: 16px; padding-bottom: 16px; }
+  .head { padding-top: 14px; padding-bottom: 30px; }
+  .card { padding: 24px 18px 20px; }
+}
+</style>
+</head>
+<body>
+<header class="night">
+  <nav class="wrap nav" aria-label="Race Ya">
+    <a class="brand" href="../"><img src="../images/apple-touch-icon.png" width="34" height="34" alt=""><span>Race Ya!</span></a>
+  </nav>
+  <div class="wrap head">
+    <h1 id="title">Race Ya! and Garmin</h1>
+  </div>
+</header>
+<main class="wrap">
+  <div class="card" id="card">
+    <div class="mark">
+      <svg id="sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></svg>
+      <div>
+        <p class="lead" id="lead">Connect your Garmin account in the app: Settings, Import and export, Garmin.</p>
+        <p id="more">From then on, what your Garmin watch or bike computer records comes into Race Ya by itself. Nothing from before the day you connect comes over.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>How Race Ya uses what comes from Garmin is in the <a href="../privacy.html#garmin">Privacy Policy</a>.</p>
+  </div>
+</footer>
+<script>
+// What the page says when someone comes back from Garmin's own page. The app's server
+// sends them here with ok=1, or with ok=0 and why it did not work.
+(function () {
+  var q = new URLSearchParams(location.search), ok = q.get('ok'), why = q.get('why');
+  if (ok !== '1' && ok !== '0') return;
+  var check = '<circle cx="12" cy="12" r="9.5"/><path d="m7.6 12.4 3 3 5.8-6.4"/>';
+  var cross = '<circle cx="12" cy="12" r="9.5"/><path d="m8.6 8.6 6.8 6.8M15.4 8.6l-6.8 6.8"/>';
+  var says = {
+    yes: ['Garmin is connected', 'Close this page to go back to Race Ya.', 'What your Garmin watch or bike computer records from now on comes into the app by itself, a little while after it has synced. Nothing from before today comes over.'],
+    no: ['Garmin was not connected', 'You did not let Race Ya in at Garmin, so nothing was changed.', 'Close this page to go back to the app. You can connect at any time: Settings, Import and export, Garmin.'],
+    late: ['That took too long', 'The sign-in at Garmin has to be finished within 15 minutes.', 'Close this page and tap Connect in the app again.'],
+    ask: ['This sign-in is not known', 'It was used already, or it did not start in the app.', 'Close this page and tap Connect in the app again.'],
+    garmin: ['Garmin did not answer as it should', 'Nothing was changed.', 'Close this page and try again from the app in a little while.']
+  };
+  var it = ok === '1' ? says.yes : (says[why] || says.garmin);
+  document.getElementById('title').textContent = it[0];
+  document.getElementById('lead').textContent = it[1];
+  document.getElementById('more').textContent = it[2];
+  document.getElementById('sign').innerHTML = ok === '1' ? check : cross;
+  if (ok === '1') document.getElementById('card').className = 'card ok';
+  document.title = it[0] + ' | Race Ya!';
+})();
+</script>
+</body>
+</html>
